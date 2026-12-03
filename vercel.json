@@ -54,9 +54,31 @@
       "config": {
         "maxDuration": 20
       }
+    },
+    {
+      "src": "api/narion-ararat-cover.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 20
+      }
+    },
+    {
+      "src": "api/ararat-film.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 20
+      }
     }
   ],
   "routes": [
+    {
+      "src": "/narion-ararat-cover.jpg",
+      "dest": "/api/narion-ararat-cover.js"
+    },
+    {
+      "src": "/ararat-film.mp4",
+      "dest": "/api/ararat-film.js"
+    },
     {
       "src": "/yerevan-dawn-share.jpg",
       "dest": "/api/yerevan-dawn-share.js"

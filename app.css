@@ -470,3 +470,8 @@ body .hero.ararat-hero .ararat-film.film-ready{opacity:1}
 body .hero.ararat-hero .hero-shade{z-index:1}
 body .hero.ararat-hero .hero-copy h1.hero-brand-heading{text-shadow:0 2px 24px #000b}
 @media(prefers-reduced-motion:reduce){body .hero.ararat-hero .ararat-film{transition:none}}
+
+/* Video-first: never display the old close-up photo. */
+body .hero.ararat-hero,body .hero.ararat-hero .hero-visual{background:#101010}
+body .hero.ararat-hero .ararat-film{opacity:1;transition:none;object-fit:cover;object-position:center}
+@media(max-width:760px){body .hero.ararat-hero .ararat-film{object-fit:contain;background:#101010;object-position:center 38%}}

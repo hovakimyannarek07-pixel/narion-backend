@@ -26,22 +26,22 @@ function updateMobileAccount(){const el=document.getElementById('mobileAccount')
 menuBtn?.addEventListener('click',updateMobileAccount);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){setMenu(false);menuBtn?.focus()}});
 wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
-const panorama=document.getElementById('heroPanorama'),film=document.getElementById('araratFilm'),filmToggle=document.getElementById('panoramaToggle');
+const film=document.getElementById('araratFilm'),filmToggle=document.getElementById('panoramaToggle');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
 let filmVisible=true,filmIntent='auto',filmStarting=false,filmFailed=false;
 function filmAllowed(){return !motionPreference.matches&&!connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'')}
-function filmUI(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play film','Pause film']};if(filmToggle){filmToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);filmToggle.setAttribute('aria-pressed',String(playing));filmToggle.textContent=playing?'Ⅱ':'▶';filmToggle.hidden=filmFailed}}
+function filmUI(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play film','Pause film']};if(filmToggle){filmToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);filmToggle.setAttribute('aria-pressed',String(playing));filmToggle.textContent=playing?'Ⅱ':'▶';filmToggle.hidden=false}}
 function filmFallback(){filmFailed=true;film?.pause();film?.classList.remove('film-ready');filmUI(false)}
-async function syncFilm(){if(!film||filmFailed)return;const shouldPlay=filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&filmAllowed()));if(!shouldPlay){film.pause();return}if(filmStarting||!film.paused)return;filmStarting=true;try{if(!film.getAttribute('src'))film.src=film.dataset.src;film.muted=true;await film.play()}catch(e){if(e?.name==='NotSupportedError')filmFallback();else filmUI(false)}finally{filmStarting=false;if(!filmVisible||document.hidden||filmIntent==='pause')film.pause()}}
-filmToggle?.addEventListener('click',()=>{if(!film||filmFailed)return;filmIntent=film.paused?'play':'pause';syncFilm()});
+async function syncFilm(){if(!film||filmFailed)return;const shouldPlay=filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&filmAllowed()));if(!shouldPlay){film.autoplay=false;film.pause();return}if(filmStarting||!film.paused)return;filmStarting=true;try{if(!film.getAttribute('src'))film.src=film.dataset.src;film.muted=true;await film.play()}catch(e){if(e?.name==='NotSupportedError')filmFallback();else filmUI(false)}finally{filmStarting=false;if(!filmVisible||document.hidden||filmIntent==='pause')film.pause()}}
+filmToggle?.addEventListener('click',()=>{if(!film)return;if(filmFailed){filmFailed=false;filmIntent='play';film.src=film.dataset.src;film.load();syncFilm();return}filmIntent=film.paused?'play':'pause';syncFilm()});
 film?.addEventListener('playing',()=>{film.classList.add('film-ready');filmUI(true)});
 film?.addEventListener('pause',()=>filmUI(false));
 film?.addEventListener('error',filmFallback);
 document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(()=>filmUI(!!film&&!film.paused))));
 if(film&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;syncFilm()},{threshold:.1});observer.observe(film.closest('.hero'))}
 document.addEventListener('visibilitychange',syncFilm);motionPreference.addEventListener?.('change',syncFilm);connection?.addEventListener?.('change',syncFilm);
-filmUI(false);if(document.readyState==='complete')syncFilm();else window.addEventListener('load',syncFilm,{once:true});
+filmUI(false);syncFilm();
 const io=('IntersectionObserver'in window)?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{threshold:.12}):null;document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in-view'));
 
 const AMD_PER_USD=363.787;
