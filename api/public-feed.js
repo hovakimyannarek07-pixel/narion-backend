@@ -4,8 +4,8 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control','no-store');
   if (req.method !== 'GET') { res.setHeader('Allow','GET'); return res.status(405).json({error:'Method not allowed'}); }
   const q = new URL(req.url,'https://narion.am').searchParams;
-  const kind=q.get('kind'), page=q.get('page')||'1';
-  if (!['catalog','map'].includes(kind)||!/^[1-9][0-9]{0,4}$/.test(page)||[...q.keys()].some(k=>!['kind','page'].includes(k))) return res.status(400).json({error:'Invalid request'});
+  const kind=q.get('kind')||req.query?.kind, page=q.get('page')||req.query?.page||'1';
+  if (!['catalog','map'].includes(kind)||!/^[1-9][0-9]{0,4}$/.test(page)) return res.status(400).json({error:'Invalid request'});
   const path=kind==='map'?'/api/properties/map/':'/api/properties/?page='+page;
   try {
     const response=await fetch(ORIGIN+path,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(50000)});
