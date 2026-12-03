@@ -2,7 +2,7 @@
 const HY={
   buy:'Գնել',rent:'Վարձակալել',map:'Քարտեզ',login:'Մուտք',list:'Վաճառել գույքը',
   eyebrow:'NARION · ԱՆՇԱՐԺ ԳՈՒՅՔ ՀԱՅԱՍՏԱՆՈՒՄ',
-  heroTitle:'Փնտրեք, գտեք և դարձրեք այն ձերը',
+  heroTitle:'Narion. Make it yours.',
   heroSub:'Ընտրեք գույքը, համեմատեք գինը և ամրագրեք դիտում։',
   explore:'Դիտել գույքերը',sellProperty:'Վաճառել գույքը',search:'Փնտրել',searchPh:'Թաղամաս, հասցե կամ գույք',apartments:'Բնակարաններ',discover:'ԳՈՒՅՔԵՐ',
   catalog:'Գույքեր',catalogTitle:'Ընտրված գույքեր',catalogSub:'Գներ, լուսանկարներ և հիմնական տվյալներ՝ մեկ տեղում։',all:'Բոլորը',newbuild:'Նորակառույց',
