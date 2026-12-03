@@ -23,7 +23,7 @@ footer{padding:50px 0;background:#0a0a0a;color:#fff;border-top:1px solid #1f1f1f
 :root {
   --nr-ink:#171717; --nr-muted:#626262; --nr-paper:#f5f5f5;
   --nr-white:#fff; --nr-line:#e5e5e5; --nr-accent:#171717;
-  --nr-font:"Manrope","Noto Sans Armenian",Inter,-apple-system,BlinkMacSystemFont,sans-serif;
+  --nr-font:"Manrope","Montserrat Armenian","Noto Sans Armenian",Inter,-apple-system,BlinkMacSystemFont,sans-serif;
   --nr-header:76px;
 }
 body{background:var(--nr-paper);color:var(--nr-ink);font-family:var(--nr-font)}
@@ -220,3 +220,32 @@ body .hero .hero-primary:hover{background:#333}
 body :is(button,a,input,select,textarea):focus-visible{outline:2px solid #6b6b6b;outline-offset:3px}
 body #siteHeader :focus-visible,body .np-contact :focus-visible{outline-color:#fff}
 :lang(hy) body .hero .hero-copy h1,:lang(hy) body #listings .lux-heading h2{letter-spacing:-.02em!important;line-height:1.16!important}
+
+/* Montserrat Armenian by Vahan Hovhannisyan; SIL Open Font License.
+   Only Armenian glyphs are selected from these faces. The Latin/Cyrillic
+   interface and original Narion wordmark remain unchanged. */
+@font-face{
+  font-family:"Montserrat Armenian";
+  src:url("https://cdn.jsdelivr.net/gh/vahanhovh/montserrat-arm@5efe9b4b8833708d4577bb973acb8907000cc5cb/public/fonts/Montserrat_am3-Regular.woff") format("woff");
+  font-style:normal;
+  font-weight:400 500;
+  font-display:swap;
+  unicode-range:U+0530-058F,U+FB13-FB17;
+}
+@font-face{
+  font-family:"Montserrat Armenian";
+  src:url("https://cdn.jsdelivr.net/gh/vahanhovh/montserrat-arm@5efe9b4b8833708d4577bb973acb8907000cc5cb/public/fonts/Montserrat_am3-Bold.woff") format("woff");
+  font-style:normal;
+  font-weight:600 900;
+  font-display:swap;
+  unicode-range:U+0530-058F,U+FB13-FB17;
+}
+html:lang(hy) body .hero .hero-copy h1,
+html:lang(hy) body #listings .lux-heading h2{
+  letter-spacing:-.022em!important;
+  line-height:1.20!important;
+  font-weight:600;
+}
+html:lang(hy) body #listings .lux-card h3{line-height:1.30;letter-spacing:-.012em;font-weight:600}
+html:lang(hy) body .hero .hero-copy p{line-height:1.65!important}
+html:lang(hy) body .modal .np-content>h1{line-height:1.18;letter-spacing:-.02em}
