@@ -392,3 +392,59 @@ body footer .foot{padding-block:30px;gap:22px}
 /* The header carries the original brand identity; the hero leads with the slogan. */
 body .hero .hero-copy h1.hero-brand-heading{display:block;font-size:clamp(38px,5.5vw,76px)!important;line-height:1.20!important;letter-spacing:-.022em!important;font-weight:600;text-wrap:balance}
 @media(max-width:760px){body .hero .hero-copy h1.hero-brand-heading{font-size:clamp(30px,8.4vw,48px)!important}}
+
+
+/* Luxury cinematic hero. Keep the original logo in the fixed glass header. */
+body .hero.luxury-hero{
+  margin:0;min-height:100vh;min-height:100svh;position:relative;
+  display:grid;place-items:center;background:#111;color:#fff;isolation:isolate;
+}
+body .hero.luxury-hero .hero-visual{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  margin:0;border-radius:0;overflow:hidden;order:0;
+}
+body .hero.luxury-hero .hero-video{object-fit:cover;object-position:center;filter:none!important}
+body .hero.luxury-hero .hero-shade{background:linear-gradient(180deg,#0009 0%,#0003 22%,#0007 48%,#0009 76%,#000b 100%),linear-gradient(90deg,#0002,#0002);pointer-events:none}
+body .hero.luxury-hero .hero-grid{
+  position:relative;z-index:2;display:grid;place-items:center;
+  min-height:100vh!important;min-height:100svh!important;width:100%;max-width:1120px;
+  padding:calc(var(--nr-header) + 34px) 34px 104px!important;pointer-events:none;
+}
+body .hero.luxury-hero .hero-copy{pointer-events:auto;max-width:850px;color:#fff}
+body .hero.luxury-hero .hero-copy h1.hero-brand-heading{
+  font-size:clamp(42px,6.4vw,88px)!important;
+  font-weight:600;line-height:1.15!important;color:#fff;
+  margin:0 auto 20px;letter-spacing:-.025em!important;text-shadow:0 2px 22px #0005
+}
+body .hero.luxury-hero .hero-copy>p{color:#f5f5f5;max-width:650px;text-shadow:0 1px 10px #0009;line-height:1.65!important}
+body .hero.luxury-hero .hero-primary{background:white;color:#111;border-color:white}
+body .hero.luxury-hero .hero-primary:hover{background:#e9e9e9}
+body .hero.luxury-hero .hero-secondary{background:#0005;color:white;border-color:#ffffff85;backdrop-filter:blur(12px)}
+body .hero.luxury-hero .hero-secondary:hover{background:#ffffff25;color:#fff}
+body .hero.luxury-hero .hero-bottom{z-index:5;bottom:max(24px,env(safe-area-inset-bottom));left:clamp(20px,4vw,60px);right:clamp(20px,4vw,60px)}
+body .hero.luxury-hero .scroll-hint{min-height:44px;color:#fff}
+body .hero.luxury-hero .scroll-hint small{font-size:10px;letter-spacing:.12em;color:#fff}
+body .hero.luxury-hero .video-toggle{width:46px;height:46px;background:#0005;border-color:#ffffff80}
+body .hero.luxury-hero :is(a,button):focus-visible{outline-color:#fff}
+body .discovery-search{background:white;padding:28px 0 30px;border-bottom:1px solid #eee}
+body .discovery-search .search{max-width:720px;margin:0 auto;min-height:58px;padding:5px;background:#f5f5f5;border:1px solid #ddd;box-shadow:none;border-radius:999px}
+body .discovery-search .search input{font-size:16px;min-height:46px}
+body .discovery-search .search .btn{border-radius:999px;min-height:46px}
+body .discovery-search .search:focus-within{border-color:#888}
+body .discovery-search .quick{justify-content:center}
+body .discovery-search .chip{background:#f6f6f6;border:1px solid #e3e3e3;color:#444;backdrop-filter:none}
+html:lang(hy) body .sell-section .sell h2{font-size:clamp(30px,4vw,52px)!important;letter-spacing:0!important;line-height:1.25;font-kerning:normal;font-weight:600;word-break:normal}
+html:lang(hy) body .sell-section .sell p,html:lang(hy) body .sell-section .sell .btn{letter-spacing:0;font-kerning:normal}
+@media(max-width:760px){
+  body .hero.luxury-hero .hero-grid{padding:calc(var(--nr-header) + 26px) 20px 96px!important}
+  body .hero.luxury-hero .hero-copy h1.hero-brand-heading{font-size:clamp(34px,9.2vw,52px)!important;letter-spacing:-.015em!important;margin-bottom:16px}
+  body .hero.luxury-hero .hero-copy>p{font-size:15px!important;max-width:420px}
+  body .hero.luxury-hero .hero-visual{height:100%;width:100%;border-radius:0;margin:0}
+  body .hero.luxury-hero .hero-actions .btn{min-height:46px}
+  body .discovery-search{padding:20px 0}
+  body .discovery-search .search{min-height:54px}
+  body .discovery-search .search input{padding-inline:12px}
+  body .discovery-search .search .btn{padding-inline:14px;min-height:44px}
+  body .discovery-search .quick{display:none}
+}
+@media(prefers-reduced-motion:reduce){body .hero.luxury-hero .hero-video{animation:none!important}}
