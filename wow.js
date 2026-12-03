@@ -26,18 +26,13 @@ function updateMobileAccount(){const el=document.getElementById('mobileAccount')
 menuBtn?.addEventListener('click',updateMobileAccount);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){setMenu(false);menuBtn?.focus()}});
 wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
-const video=document.getElementById('heroVideo'),toggle=document.getElementById('videoToggle');
+const panorama=document.getElementById('heroPanorama'),panoramaToggle=document.getElementById('panoramaToggle');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
-const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-let filmVisible=true,filmIntent='auto',filmStarting=false;
-function videoLabel(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play brand film','Pause brand film']};toggle?.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);toggle?.setAttribute('aria-pressed',String(playing));if(toggle)toggle.textContent=playing?'Ⅱ':'▶'}
-function autoFilmAllowed(){return !motionPreference.matches&&!connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'')}
-async function syncFilm(){if(!video)return;const shouldPlay=filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&autoFilmAllowed()));if(!shouldPlay){video.pause();return}if(filmStarting||!video.paused)return;filmStarting=true;try{const source=video.querySelector('source[data-src]');if(source&&!source.getAttribute('src')){source.src=source.dataset.src;video.load()}video.muted=true;await video.play()}catch{videoLabel(false)}finally{filmStarting=false;if(!filmVisible||document.hidden||filmIntent==='pause')video.pause()}}
-toggle?.addEventListener('click',()=>{if(!video)return;filmIntent=video.paused?'play':'pause';syncFilm()});
-video?.addEventListener('play',()=>videoLabel(true));video?.addEventListener('pause',()=>videoLabel(false));video?.addEventListener('error',()=>videoLabel(false));document.querySelectorAll('.langs button').forEach(btn=>btn.addEventListener('click',()=>videoLabel(!!video&&!video.paused)));videoLabel(false);
-if(video&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;syncFilm()},{threshold:.15});observer.observe(video)}
-document.addEventListener('visibilitychange',syncFilm);motionPreference.addEventListener?.('change',syncFilm);connection?.addEventListener?.('change',syncFilm);
-if(document.readyState==='complete')syncFilm();else window.addEventListener('load',syncFilm,{once:true});
+let panoramaVisible=true,panoramaPaused=false;
+function syncPanorama(){if(!panorama)return;const moving=panoramaVisible&&!document.hidden&&!panoramaPaused&&!motionPreference.matches;panorama.classList.toggle('panorama-moving',moving);const labels={hy:['Միացնել շարժումը','Դադարեցնել շարժումը'],ru:['Включить движение','Приостановить движение'],en:['Play panorama motion','Pause panorama motion']};if(panoramaToggle){panoramaToggle.hidden=motionPreference.matches;panoramaToggle.setAttribute('aria-pressed',String(moving));panoramaToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(moving)]);panoramaToggle.textContent=moving?'Ⅱ':'▶'}}
+panoramaToggle?.addEventListener('click',()=>{panoramaPaused=!panoramaPaused;syncPanorama()});
+if(panorama&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{panoramaVisible=entries[0].isIntersecting;syncPanorama()},{threshold:.1});observer.observe(panorama.closest('.hero'))}
+document.addEventListener('visibilitychange',syncPanorama);motionPreference.addEventListener?.('change',syncPanorama);document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(syncPanorama)));syncPanorama();
 const io=('IntersectionObserver'in window)?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{threshold:.12}):null;document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in-view'));
 
 const AMD_PER_USD=363.787;

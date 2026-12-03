@@ -448,3 +448,17 @@ html:lang(hy) body .sell-section .sell p,html:lang(hy) body .sell-section .sell 
   body .discovery-search .quick{display:none}
 }
 @media(prefers-reduced-motion:reduce){body .hero.luxury-hero .hero-video{animation:none!important}}
+
+/* Ararat Luxury View — genuine panoramic photography, not generated scenery.
+   A subtle, reversible camera move rather than a bandwidth-heavy video. */
+body .hero.ararat-hero .ararat-panorama{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:48% 76%;transform:scale(1.015);animation:araratCamera 28s ease-in-out infinite alternate;animation-play-state:paused}
+body .hero.ararat-hero .ararat-panorama.panorama-moving{animation-play-state:running}
+@keyframes araratCamera{from{transform:scale(1.015)}to{transform:scale(1.065) translate3d(-.5%,.4%,0)}}
+body .hero.ararat-hero .hero-shade{background:linear-gradient(180deg,#0005 0%,transparent 20%,#0002 40%,#0009 74%,#000b 100%),linear-gradient(0deg,transparent,#0001)}
+body .hero.ararat-hero .hero-grid{align-items:end;padding-bottom:clamp(100px,16vh,180px)!important}
+body .hero.ararat-hero .hero-copy{max-width:900px}
+body .hero.ararat-hero .hero-copy h1.hero-brand-heading{text-shadow:0 2px 24px #000a}
+body .hero.ararat-hero .hero-copy>p{text-shadow:0 1px 12px #000d}
+body .hero.ararat-hero .video-toggle[hidden]{display:none}
+@media(max-width:760px){body .hero.ararat-hero .ararat-panorama{object-position:48% 75%}body .hero.ararat-hero .hero-grid{padding-bottom:max(106px,15svh)!important}}
+@media(prefers-reduced-motion:reduce){body .hero.ararat-hero .ararat-panorama{animation:none!important;transform:none!important}}
