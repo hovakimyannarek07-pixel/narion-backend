@@ -167,31 +167,30 @@ body .modal .sheet:not(.small){border-radius:0}
 @media(prefers-reduced-motion:reduce){body *,body *::before,body *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 
-/* Adaptive glass: dark, section-specific tints keep the original light wordmark readable.
-   No filters, masks, recoloring or edits are applied to the logo asset. */
-body #siteHeader {
-  --nr-nav-tone:37 38 41;
-  --nr-nav-opacity:.94;
-  --nr-nav-border:rgba(255,255,255,.12);
-}
-body #siteHeader[data-tone="film"]{--nr-nav-tone:49 43 39;--nr-nav-opacity:.88}
-body #siteHeader[data-tone="catalog"]{--nr-nav-tone:36 53 46;--nr-nav-opacity:.93}
-body #siteHeader[data-tone="map"]{--nr-nav-tone:38 52 61;--nr-nav-opacity:.93}
-body #siteHeader[data-tone="contact"]{--nr-nav-tone:50 48 52;--nr-nav-opacity:.94}
-body #siteHeader[data-tone="footer"]{--nr-nav-tone:16 16 16;--nr-nav-opacity:.97}
+/* Narion live backdrop glass.
+   The browser composites actual content behind the navigation (including moving images,
+   video, cards and map). A neutral luminance cap protects the original white logo.
+   No section colors, pixel sampling, canvas, external requests or image alterations. */
 body #siteHeader,body #siteHeader.scrolled{
-  background-color:rgb(var(--nr-nav-tone) / var(--nr-nav-opacity));
-  border-bottom:1px solid var(--nr-nav-border);
+  background:#252629;
   color:#fff;
-  -webkit-backdrop-filter:blur(22px) saturate(135%);
-  backdrop-filter:blur(22px) saturate(135%);
-  transition:background-color .45s cubic-bezier(.22,.61,.36,1),border-color .3s ease;
+  border-bottom:1px solid rgba(255,255,255,.16);
+  box-shadow:0 1px 10px rgba(0,0,0,.06);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body #siteHeader,body #siteHeader.scrolled{
+    background:rgba(12,13,14,.13);
+    -webkit-backdrop-filter:blur(22px) saturate(150%) brightness(.44);
+    backdrop-filter:blur(22px) saturate(150%) brightness(.44);
+    transition:background-color .2s ease;
+  }
 }
 body.menu-open #siteHeader,body.menu-open #siteHeader.scrolled{
-  background-color:#101010;
-  border-bottom-color:#ffffff18;
+  background:#101010;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  body #siteHeader,body #siteHeader.scrolled{background-color:rgb(var(--nr-nav-tone))}
+@media(prefers-reduced-transparency:reduce){
+  body #siteHeader,body #siteHeader.scrolled{background:#252629;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){body #siteHeader,body #siteHeader.scrolled{transition:none!important}}

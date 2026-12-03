@@ -16,35 +16,10 @@ function applyCopy(lang){const c=COPY[lang]||COPY.hy;document.documentElement.la
 function wireSeller(id){const el=document.getElementById(id);if(!el)return;el.addEventListener('click',e=>{e.preventDefault();document.getElementById('sellerCta')?.click();document.getElementById('mobileMenu')?.classList.remove('open');document.body.classList.remove('menu-open')})}
 
 const header=document.getElementById('siteHeader');
-const headerTones={home:'#252629',film:'#312b27',catalog:'#24352e',map:'#26343d',contact:'#323034',footer:'#101010'};
-const toneSections=[...document.querySelectorAll('[data-header-tone]')];
-const browserTheme=document.querySelector('meta[name="theme-color"]');
-let headerFrame=0;
-function syncHeaderTone(){
-  headerFrame=0;
-  if(!header)return;
-  const probe=header.getBoundingClientRect().bottom+12;
-  // The film is nested in the hero, so the last visible match wins.
-  let tone='home';
-  for(const section of toneSections){
-    const rect=section.getBoundingClientRect();
-    if(rect.top<=probe&&rect.bottom>probe)tone=section.dataset.headerTone;
-  }
-  if(!Object.hasOwn(headerTones,tone))tone='home';
-  header.classList.toggle('scrolled',window.scrollY>24);
-  if(header.dataset.tone!==tone)header.dataset.tone=tone;
-  const browserColor=document.body.classList.contains('menu-open')?'#101010':headerTones[tone];
-  if(browserTheme?.content!==browserColor)browserTheme?.setAttribute('content',browserColor);
-}
-function queueHeaderTone(){if(!headerFrame)headerFrame=requestAnimationFrame(syncHeaderTone)}
-syncHeaderTone();
-window.addEventListener('scroll',queueHeaderTone,{passive:true});
-window.addEventListener('resize',queueHeaderTone,{passive:true});
-window.addEventListener('pageshow',queueHeaderTone);
-if('ResizeObserver'in window){const headerLayoutObserver=new ResizeObserver(queueHeaderTone);for(const el of toneSections)headerLayoutObserver.observe(el)}
-document.fonts?.ready?.then(queueHeaderTone);
+const onScroll=()=>header?.classList.toggle('scrolled',window.scrollY>24);
+onScroll();window.addEventListener('scroll',onScroll,{passive:true});
 const menuBtn=document.getElementById('menuBtn'),menu=document.getElementById('mobileMenu');
-function setMenu(open){menu?.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menuBtn?.classList.toggle('open',open);menuBtn?.setAttribute('aria-expanded',String(open));queueHeaderTone()}
+function setMenu(open){menu?.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menuBtn?.classList.toggle('open',open);menuBtn?.setAttribute('aria-expanded',String(open))}
 menuBtn?.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));menu?.querySelectorAll('a,button').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 document.getElementById('mobileAccount')?.addEventListener('click',()=>{const logged=typeof authUser==='function'&&authUser();document.getElementById(logged?'userPill':'loginBtn')?.click()});
 function updateMobileAccount(){const el=document.getElementById('mobileAccount');if(!el)return;const u=typeof authUser==='function'&&authUser();el.textContent=u?(u.name||u.email):((COPY[activeLang()]||COPY.hy).login)}
