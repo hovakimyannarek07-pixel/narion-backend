@@ -172,16 +172,16 @@ body .modal .sheet:not(.small){border-radius:0}
    video, cards and map). A neutral luminance cap protects the original white logo.
    No section colors, pixel sampling, canvas, external requests or image alterations. */
 body #siteHeader,body #siteHeader.scrolled{
-  background:#252629;
+  background:#101010;
   color:#fff;
   border-bottom:1px solid rgba(255,255,255,.16);
   box-shadow:0 1px 10px rgba(0,0,0,.06);
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   body #siteHeader,body #siteHeader.scrolled{
-    background:rgba(12,13,14,.37);
-    -webkit-backdrop-filter:blur(30px) saturate(160%) brightness(.37);
-    backdrop-filter:blur(30px) saturate(160%) brightness(.37);
+    background:rgba(0,0,0,.56);
+    -webkit-backdrop-filter:blur(32px) saturate(175%) brightness(.30);
+    backdrop-filter:blur(32px) saturate(175%) brightness(.30);
     transition:background-color .2s ease;
   }
 }
@@ -191,6 +191,6 @@ body.menu-open #siteHeader,body.menu-open #siteHeader.scrolled{
   backdrop-filter:none;
 }
 @media(prefers-reduced-transparency:reduce){
-  body #siteHeader,body #siteHeader.scrolled{background:#252629;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body #siteHeader,body #siteHeader.scrolled{background:#101010;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){body #siteHeader,body #siteHeader.scrolled{transition:none!important}}
