@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Narion — Անշարժ գույք Հայաստանում</title>
 <meta name="description" content="Narion — ընտրված անշարժ գույք Հայաստանում՝ իրական լուսանկարներով, հստակ գներով և հարմար որոնմամբ։">
-<meta name="theme-color" content="#141815">
+<meta name="theme-color" content="#101010">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -21,12 +21,13 @@
 <body>
 <header id="siteHeader"><div class="wrap nav">
 <a class="brand-logo" href="#home" aria-label="Narion home"><img src="/narion-logo.png" alt="Narion"><span class="brand-word">Narion<small>REAL ESTATE</small></span></a>
-<nav class="links"><a href="#listings" data-t="buy">Գնել</a><a href="#listings" data-rent-link data-t="rent">Վարձակալել</a><a href="#mapsec" data-t="map">Քարտեզ</a></nav>
-<div class="spacer"></div>
+<nav class="links" aria-label="Main navigation"><a href="#listings" data-t="buy">Գնել</a><a href="#listings" data-rent-link data-t="rent">Վարձակալել</a><a href="#mapsec" data-t="map">Քարտեզ</a></nav>
+<div class="nav-actions">
 <div class="langs"><button data-lang="hy" class="active">ՀԱՅ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
 <button class="user-pill" id="userPill"></button>
 <button class="btn ghost" id="loginBtn" data-t="login">Մուտք</button>
 <button class="btn light-nav" id="listBtn" data-t="list">Վաճառել գույքը</button>
+</div>
 <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Բացել մենյուն"><span></span><span></span></button>
 </div></header>
 <div class="mobile-menu" id="mobileMenu"><div class="mobile-menu-inner">
@@ -35,10 +36,13 @@
 
 <main>
 <section class="hero" id="home">
+<div class="hero-visual">
 <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="https://images.pexels.com/videos/30203752/view-of-oceanami-resort-in-ba-ria-vung-tau-province-vietnam-30203752.jpeg?auto=compress&dpr=1&h=1080&w=1920" aria-hidden="true">
 <source data-src="https://videos.pexels.com/video-files/30203752/12951130_3840_2160_60fps.mp4" type="video/mp4">
 </video>
 <div class="hero-shade"></div>
+<div class="hero-bottom"><a class="scroll-hint" href="#listings"><span></span><small data-t="discover">ԳՈՒՅՔԵՐ</small><span class="discover-arrow" aria-hidden="true">↓</span></a><button class="video-toggle" id="videoToggle" aria-label="Միացնել տեսանյութը" aria-pressed="false">▶</button></div>
+</div>
 <div class="wrap hero-grid">
 <div class="hero-copy reveal">
 <span class="eyebrow"><span class="dot"></span><span data-t="eyebrow">NARION · ԱՆՇԱՐԺ ԳՈՒՅՔ ՀԱՅԱՍՏԱՆՈՒՄ</span></span>
@@ -49,7 +53,6 @@
 <div class="quick"><button class="chip" data-q="Կենտրոն">Կենտրոն</button><button class="chip" data-q="Arabkir">Արաբկիր</button><button class="chip" data-q="apartment" data-t="apartments">Բնակարաններ</button></div>
 </div>
 </div>
-<div class="hero-bottom"><a class="scroll-hint" href="#listings"><span></span><small data-t="discover">ԳՈՒՅՔԵՐ</small><span class="discover-arrow" aria-hidden="true">↓</span></a><button class="video-toggle" id="videoToggle" aria-label="Միացնել տեսանյութը" aria-pressed="false">▶</button></div>
 </section>
 
 <section id="listings" class="listings-section"><div class="wrap"><div class="head"><div><span class="kicker" data-t="catalog">Գույքեր</span><h2 data-t="catalogTitle">Ընտրված գույքեր</h2></div><p data-t="catalogSub">Գներ, լուսանկարներ և հիմնական տվյալներ՝ մեկ տեղում։</p></div><div class="filters"><button class="filter active" data-filter="all" data-t="all">Բոլորը</button><button class="filter" data-filter="sale" data-t="buy">Գնել</button><button class="filter" data-filter="rent" data-t="rent">Վարձակալել</button><button class="filter" data-filter="primary" data-t="newbuild">Նորակառույց</button></div><div id="listingHost" class="loading-grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></section>

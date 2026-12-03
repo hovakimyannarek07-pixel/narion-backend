@@ -20,6 +20,8 @@ const menuBtn=document.getElementById('menuBtn'),menu=document.getElementById('m
 function setMenu(open){menu?.classList.toggle('open',open);document.body.classList.toggle('menu-open',open);menuBtn?.classList.toggle('open',open);menuBtn?.setAttribute('aria-expanded',String(open))}
 menuBtn?.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));menu?.querySelectorAll('a,button').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 document.getElementById('mobileAccount')?.addEventListener('click',()=>{const logged=typeof authUser==='function'&&authUser();document.getElementById(logged?'userPill':'loginBtn')?.click()});
+function updateMobileAccount(){const el=document.getElementById('mobileAccount');if(!el)return;const u=typeof authUser==='function'&&authUser();el.textContent=u?(u.name||u.email):((COPY[activeLang()]||COPY.hy).login)}
+menuBtn?.addEventListener('click',updateMobileAccount);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){setMenu(false);menuBtn?.focus()}});
 wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
 const video=document.getElementById('heroVideo'),toggle=document.getElementById('videoToggle');
