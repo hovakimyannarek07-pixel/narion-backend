@@ -462,3 +462,11 @@ body .hero.ararat-hero .hero-copy>p{text-shadow:0 1px 12px #000d}
 body .hero.ararat-hero .video-toggle[hidden]{display:none}
 @media(max-width:760px){body .hero.ararat-hero .ararat-panorama{object-position:48% 75%}body .hero.ararat-hero .hero-grid{padding-bottom:max(106px,15svh)!important}}
 @media(prefers-reduced-motion:reduce){body .hero.ararat-hero .ararat-panorama{animation:none!important;transform:none!important}}
+
+/* True moving footage with the current Ararat panorama as a resilient fallback. */
+body .hero.ararat-hero .ararat-panorama{animation:none;transform:none}
+body .hero.ararat-hero .ararat-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+body .hero.ararat-hero .ararat-film.film-ready{opacity:1}
+body .hero.ararat-hero .hero-shade{z-index:1}
+body .hero.ararat-hero .hero-copy h1.hero-brand-heading{text-shadow:0 2px 24px #000b}
+@media(prefers-reduced-motion:reduce){body .hero.ararat-hero .ararat-film{transition:none}}
