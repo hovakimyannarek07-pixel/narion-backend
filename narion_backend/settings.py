@@ -4,6 +4,7 @@ from urllib.parse import unquote, urlparse
 
 import dj_database_url
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 load_dotenv()
 
@@ -12,7 +13,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("SECRET_KEY", "insecure-dev-key-change-me")
 DEBUG = os.getenv("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "*").split(",") if h.strip()]
+PRODUCTION = os.getenv("RENDER", "").lower() == "true" or os.getenv("DJANGO_ENV", "").lower() == "production"
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
+if render_host and render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_host)
+if PRODUCTION:
+    if DEBUG or SECRET_KEY == "insecure-dev-key-change-me" or not SECRET_KEY.strip():
+        raise ImproperlyConfigured("Production requires DEBUG=False and SECRET_KEY")
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Production requires explicit ALLOWED_HOSTS")
+    if not os.getenv("DATABASE_URL"):
+        raise ImproperlyConfigured("Production requires DATABASE_URL")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -91,6 +103,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+SESSION_COOKIE_SECURE = PRODUCTION
+CSRF_COOKIE_SECURE = PRODUCTION
 
 # ---------- Cloudinary media storage ----------
 CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "")
@@ -116,6 +132,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------- CORS ----------
 CORS_ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False") == "True"
+if PRODUCTION and CORS_ALLOW_ALL_ORIGINS:
+    raise ImproperlyConfigured("Production requires explicit CORS origins")
 
 # ---------- DRF ----------
 REST_FRAMEWORK = {

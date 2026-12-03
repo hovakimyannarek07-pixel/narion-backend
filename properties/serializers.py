@@ -82,7 +82,7 @@ class PropertyListSerializer(serializers.ModelSerializer):
 
     def get_preview_images(self, obj):
         request = self.context.get("request")
-        images = list(obj.images.order_by("order", "id")[:4])
+        images = list(obj.images.all())[:4]
         urls = []
         for image in images:
             if not image.image:
@@ -134,6 +134,8 @@ class PropertyMapSerializer(serializers.ModelSerializer):
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
+    property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.filter(is_published=True))
+
     class Meta:
         model = Favorite
         fields = ["id", "property", "created_at"]

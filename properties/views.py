@@ -14,6 +14,7 @@ from .models import (
     Property, Favorite, Inquiry,
 )
 from .filters import PropertyFilter
+from .permissions import StaffWriteOrReadOnly
 from .serializers import (
     RegionSerializer, CitySerializer, DistrictSerializer,
     DeveloperSerializer, ProjectSerializer, AgentSerializer,
@@ -126,20 +127,20 @@ class DistrictViewSet(viewsets.ReadOnlyModelViewSet):
 class DeveloperViewSet(viewsets.ModelViewSet):
     queryset = Developer.objects.all()
     serializer_class = DeveloperSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [StaffWriteOrReadOnly]
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
     queryset = Project.objects.select_related("developer", "district").all()
     serializer_class = ProjectSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [StaffWriteOrReadOnly]
     filterset_fields = ["developer", "district"]
 
 
 class AgentViewSet(viewsets.ModelViewSet):
     queryset = Agent.objects.all()
     serializer_class = AgentSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [StaffWriteOrReadOnly]
 
 
 class PropertyViewSet(viewsets.ModelViewSet):
@@ -150,7 +151,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
     queryset = Property.objects.filter(is_published=True).select_related(
         "district", "district__city", "developer", "project", "agent"
     ).prefetch_related("images", "videos")
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [StaffWriteOrReadOnly]
     filter_backends = [DjangoFilterBackend]
     filterset_class = PropertyFilter
 
@@ -171,7 +172,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
 
 class PropertyMapView(generics.ListAPIView):
-    queryset = Property.objects.filter(is_published=True).select_related("district")
+    queryset = Property.objects.filter(is_published=True).select_related("district").prefetch_related("images")
     serializer_class = PropertyMapSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_class = PropertyFilter
@@ -183,7 +184,7 @@ class FavoriteViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Favorite.objects.filter(user=self.request.user)
+        return Favorite.objects.filter(user=self.request.user, property__is_published=True).order_by("-created_at", "-pk")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
