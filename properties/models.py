@@ -181,9 +181,8 @@ class Property(models.Model):
 
     @property
     def primary_image_url(self):
-        first = self.images.filter(is_main=True).order_by("order", "id").first()
-        if not first:
-            first = self.images.order_by("order", "id").first()
+        images = list(self.images.all())  # Related model has deterministic default ordering; reuse prefetched rows.
+        first = next((image for image in images if image.is_main), images[0] if images else None)
         return first.image.url if first and first.image else None
 
 

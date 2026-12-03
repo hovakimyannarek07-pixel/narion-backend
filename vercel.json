@@ -12,14 +12,14 @@
     { "src": "narion-logo.png", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/app.css", "dest": "/app.css", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/app.js", "dest": "/app.js", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/wow.js", "dest": "/wow.js", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/hy-fix.js", "dest": "/hy-fix.js", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/catalog-polish.js", "dest": "/catalog-polish.js", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/contact-polish.js", "dest": "/contact-polish.js", "headers": { "Cache-Control": "no-store, max-age=0" } },
+    { "src": "/app.css", "dest": "/app.css", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/app.js", "dest": "/app.js", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/wow.js", "dest": "/wow.js", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/hy-fix.js", "dest": "/hy-fix.js", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/catalog-polish.js", "dest": "/catalog-polish.js", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/contact-polish.js", "dest": "/contact-polish.js", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
     { "src": "/narion-logo.png", "dest": "/narion-logo.png", "headers": { "Cache-Control": "public, max-age=86400" } },
-    { "src": "/", "dest": "/index.html", "headers": { "Cache-Control": "no-store, max-age=0" } },
-    { "src": "/.*", "dest": "/index.html", "headers": { "Cache-Control": "no-store, max-age=0" } }
+    { "src": "/", "dest": "/index.html", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } },
+    { "src": "/.*", "dest": "/index.html", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" } }
   ]
 }
