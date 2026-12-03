@@ -195,3 +195,11 @@ body.menu-open #siteHeader,body.menu-open #siteHeader.scrolled{
   body #siteHeader,body #siteHeader.scrolled{background:#101010;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){body #siteHeader,body #siteHeader.scrolled{transition:none!important}}
+
+/* Classic three-line menu with a reversible close icon. */
+body #siteHeader .menu-btn{gap:4px}
+body #siteHeader .menu-btn span{width:18px;height:1.5px;border-radius:2px;transition:transform .22s ease,opacity .18s ease}
+body #siteHeader .menu-btn.open span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+body #siteHeader .menu-btn.open span:nth-child(2){opacity:0}
+body #siteHeader .menu-btn.open span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+@media(prefers-reduced-motion:reduce){body #siteHeader .menu-btn span{transition:none!important}}
