@@ -68,9 +68,20 @@
       "config": {
         "maxDuration": 20
       }
+    },
+    {
+      "src": "api/yerevan-film.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 20
+      }
     }
   ],
   "routes": [
+    {
+      "src": "/yerevan-film.mp4",
+      "dest": "/api/yerevan-film.js"
+    },
     {
       "src": "/narion-ararat-cover.jpg",
       "dest": "/api/narion-ararat-cover.js"
