@@ -388,3 +388,7 @@ body footer .foot{padding-block:30px;gap:22px}
 }
 @media(max-width:360px){body #siteHeader .nav{padding-inline:8px}body #siteHeader .langs button{min-width:22px;padding:3px 2px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){body #listings .lux-card:hover{transform:none}body #listings .lux-slide,body #listings .lux-photo-dot:before{transition:none!important}}
+
+/* The header carries the original brand identity; the hero leads with the slogan. */
+body .hero .hero-copy h1.hero-brand-heading{display:block;font-size:clamp(38px,5.5vw,76px)!important;line-height:1.20!important;letter-spacing:-.022em!important;font-weight:600;text-wrap:balance}
+@media(max-width:760px){body .hero .hero-copy h1.hero-brand-heading{font-size:clamp(30px,8.4vw,48px)!important}}
