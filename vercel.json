@@ -40,9 +40,20 @@
       "config": {
         "maxDuration": 60
       }
+    },
+    {
+      "src": "api/ararat-share.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 20
+      }
     }
   ],
   "routes": [
+    {
+      "src": "/ararat-share.jpg",
+      "dest": "/api/ararat-share.js"
+    },
     {
       "src": "/public-feed",
       "dest": "/api/public-feed.js"
