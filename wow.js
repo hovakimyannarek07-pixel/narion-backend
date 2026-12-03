@@ -28,7 +28,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.con
 wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
 // Play two genuine scenes continuously, prebuffering the next scene only after playback starts.
 const films=[document.getElementById('araratFilm'),document.getElementById('araratNext')].filter(Boolean),filmToggle=document.getElementById('panoramaToggle');
-const scenes=['/yerevan-film.mp4','/ararat-film.mp4'];
+const scenes=['https://videos.pexels.com/video-files/16209386/16209386-uhd_3840_2160_30fps.mp4','https://videos.pexels.com/video-files/19906456/19906456-uhd_2560_1440_60fps.mp4'];
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
 let filmVisible=true,filmIntent='auto',front=0,scene=0,switching=false,failed=new Set(),generation=0;
@@ -36,7 +36,7 @@ const activeFilm=()=>films[front];
 function filmAllowed(){return !motionPreference.matches&&!connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'')}
 function wanted(){return filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&filmAllowed()))}
 function filmUI(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play film','Pause film']};if(filmToggle){filmToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);filmToggle.setAttribute('aria-pressed',String(playing));filmToggle.textContent=playing?'Ⅱ':'▶'}}
-function prepare(v,n){if(!v)return;v.muted=true;v.loop=false;if(v.getAttribute('src')!==scenes[n]){v.src=scenes[n];v.preload='auto';v.load()}}
+function prepare(v,n){if(!v)return;v.muted=true;v.loop=false;v.classList.toggle('mountain-scene',n===1);if(v.getAttribute('src')!==scenes[n]){v.src=scenes[n];v.preload='auto';v.load()}}
 function prepareNext(){if(films.length<2||!wanted()||failed.size)return;const v=films[1-front];prepare(v,1-scene)}
 async function syncFilm(){if(!films.length)return;if(!wanted()){for(const v of films){v.autoplay=false;v.pause()}filmUI(false);return}const v=activeFilm();if(!v.getAttribute('src'))prepare(v,scene);try{v.muted=true;await v.play()}catch{filmUI(false)}}
 async function changeScene(force=false){if(switching||films.length<2)return;const target=1-scene;if(failed.has(target)){if(!failed.has(scene)){const v=activeFilm();v.loop=true;if(wanted())v.play().catch(()=>{})}else filmUI(false);return}switching=true;const token=++generation,old=activeFilm(),next=films[1-front];prepare(next,target);try{if(!wanted()&&!force)return;await next.play();if(token!==generation||!wanted()){next.pause();return}front=1-front;scene=target;next.classList.add('film-front');old.classList.remove('film-front');old.pause();setTimeout(()=>{if(old!==activeFilm())prepareNext()},550);filmUI(true)}catch{if(next.error)failed.add(target);if(!failed.has(scene)){old.loop=true;if(wanted())old.play().catch(()=>{})}else filmUI(false)}finally{switching=false}}

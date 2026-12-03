@@ -481,3 +481,5 @@ body .hero.ararat-hero .ararat-film{opacity:0;transition:opacity .5s ease}
 body .hero.ararat-hero .ararat-film.film-front{opacity:1}
 @media(max-width:760px){body .hero.ararat-hero .ararat-film{object-fit:cover;object-position:center}}
 @media(prefers-reduced-motion:reduce){body .hero.ararat-hero .ararat-film{transition:none}}
+
+@media(max-width:760px){body .hero.ararat-hero .ararat-film.mountain-scene{object-fit:contain;object-position:center 38%}}
