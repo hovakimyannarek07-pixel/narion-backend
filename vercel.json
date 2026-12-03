@@ -47,9 +47,20 @@
       "config": {
         "maxDuration": 20
       }
+    },
+    {
+      "src": "api/yerevan-dawn-share.js",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 20
+      }
     }
   ],
   "routes": [
+    {
+      "src": "/yerevan-dawn-share.jpg",
+      "dest": "/api/yerevan-dawn-share.js"
+    },
     {
       "src": "/ararat-share.jpg",
       "dest": "/api/ararat-share.js"
