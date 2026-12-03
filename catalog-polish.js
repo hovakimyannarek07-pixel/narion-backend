@@ -16,7 +16,7 @@ function polish(){
   en:['NARION COLLECTION','Find your property','Filter by location, type and price.']
  }[activeLang]||[];
  const e=document.querySelector('.lux-eyebrow'),h=document.querySelector('.lux-heading h2'),p=document.querySelector('.lux-heading p');
- if(e)e.textContent=copy[0];if(h)h.textContent=copy[1];if(p)p.textContent=copy[2];
+ if(e&&e.textContent!==copy[0])e.textContent=copy[0];if(h&&h.textContent!==copy[1])h.textContent=copy[1];if(p&&p.textContent!==copy[2])p.textContent=copy[2];
  document.querySelectorAll('.lux-empty span').forEach(n=>{if(n.textContent.trim()==='N'){const i=document.createElement('img');i.src='/narion-logo.png';i.alt='Narion';n.replaceWith(i)}});
 }
 

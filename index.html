@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Narion — Անշարժ գույք Հայաստանում</title>
 <meta name="description" content="Narion — ընտրված անշարժ գույք Հայաստանում՝ իրական լուսանկարներով, հստակ գներով և հարմար որոնմամբ։">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#141815">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -27,16 +27,16 @@
 <button class="user-pill" id="userPill"></button>
 <button class="btn ghost" id="loginBtn" data-t="login">Մուտք</button>
 <button class="btn light-nav" id="listBtn" data-t="list">Վաճառել գույքը</button>
-<button class="menu-btn" id="menuBtn" aria-label="Բացել մենյուն"><span></span><span></span></button>
+<button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Բացել մենյուն"><span></span><span></span></button>
 </div></header>
 <div class="mobile-menu" id="mobileMenu"><div class="mobile-menu-inner">
-<a href="#listings" data-t="buy">Գնել</a><a href="#listings" data-rent-link data-t="rent">Վարձակալել</a><a href="#mapsec" data-t="map">Քարտեզ</a><button class="btn" id="mobileSeller" data-t="list">Վաճառել գույքը</button>
+<a href="#listings" data-t="buy">Գնել</a><a href="#listings" data-rent-link data-t="rent">Վարձակալել</a><a href="#mapsec" data-t="map">Քարտեզ</a><button class="btn" id="mobileSeller" data-t="list">Վաճառել գույքը</button><button class="btn ghost" id="mobileAccount" data-t="login">Մուտք</button>
 </div></div>
 
 <main>
 <section class="hero" id="home">
-<video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="https://images.pexels.com/videos/30203752/view-of-oceanami-resort-in-ba-ria-vung-tau-province-vietnam-30203752.jpeg?auto=compress&dpr=1&h=1080&w=1920" aria-hidden="true">
-<source src="https://videos.pexels.com/video-files/30203752/12951130_3840_2160_60fps.mp4" type="video/mp4">
+<video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="https://images.pexels.com/videos/30203752/view-of-oceanami-resort-in-ba-ria-vung-tau-province-vietnam-30203752.jpeg?auto=compress&dpr=1&h=1080&w=1920" aria-hidden="true">
+<source data-src="https://videos.pexels.com/video-files/30203752/12951130_3840_2160_60fps.mp4" type="video/mp4">
 </video>
 <div class="hero-shade"></div>
 <div class="wrap hero-grid">
@@ -45,11 +45,11 @@
 <h1 data-t="heroTitle">Փնտրեք, գտեք և դարձրեք այն ձերը</h1>
 <p data-t="heroSub">Ընտրեք գույքը, համեմատեք գինը և պայմանավորվեք դիտման մասին։</p>
 <div class="hero-actions"><a class="btn hero-primary" href="#listings" data-t="explore">Դիտել գույքերը</a><button class="btn hero-secondary" id="heroSeller" data-t="sellProperty">Վաճառել գույքը</button></div>
-<div class="search"><input id="searchInput" data-ph="searchPh" placeholder="Թաղամաս, հասցե կամ գույք"><button class="btn" id="searchBtn" data-t="search">Փնտրել</button></div>
+<div class="search"><input id="searchInput" aria-label="Search properties" data-ph="searchPh" placeholder="Թաղամաս, հասցե կամ գույք"><button class="btn" id="searchBtn" data-t="search">Փնտրել</button></div>
 <div class="quick"><button class="chip" data-q="Կենտրոն">Կենտրոն</button><button class="chip" data-q="Arabkir">Արաբկիր</button><button class="chip" data-q="apartment" data-t="apartments">Բնակարաններ</button></div>
 </div>
 </div>
-<div class="hero-bottom"><div class="scroll-hint"><span></span><small data-t="discover">ԳՈՒՅՔԵՐ</small></div><button class="video-toggle" id="videoToggle" aria-label="Դադարեցնել տեսանյութը">Ⅱ</button></div>
+<div class="hero-bottom"><a class="scroll-hint" href="#listings"><span></span><small data-t="discover">ԳՈՒՅՔԵՐ</small><span class="discover-arrow" aria-hidden="true">↓</span></a><button class="video-toggle" id="videoToggle" aria-label="Միացնել տեսանյութը" aria-pressed="false">▶</button></div>
 </section>
 
 <section id="listings" class="listings-section"><div class="wrap"><div class="head"><div><span class="kicker" data-t="catalog">Գույքեր</span><h2 data-t="catalogTitle">Ընտրված գույքեր</h2></div><p data-t="catalogSub">Գներ, լուսանկարներ և հիմնական տվյալներ՝ մեկ տեղում։</p></div><div class="filters"><button class="filter active" data-filter="all" data-t="all">Բոլորը</button><button class="filter" data-filter="sale" data-t="buy">Գնել</button><button class="filter" data-filter="rent" data-t="rent">Վարձակալել</button><button class="filter" data-filter="primary" data-t="newbuild">Նորակառույց</button></div><div id="listingHost" class="loading-grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></section>
