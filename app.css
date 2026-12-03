@@ -179,9 +179,9 @@ body #siteHeader,body #siteHeader.scrolled{
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   body #siteHeader,body #siteHeader.scrolled{
-    background:rgba(12,13,14,.13);
-    -webkit-backdrop-filter:blur(22px) saturate(150%) brightness(.44);
-    backdrop-filter:blur(22px) saturate(150%) brightness(.44);
+    background:rgba(12,13,14,.37);
+    -webkit-backdrop-filter:blur(30px) saturate(160%) brightness(.37);
+    backdrop-filter:blur(30px) saturate(160%) brightness(.37);
     transition:background-color .2s ease;
   }
 }
