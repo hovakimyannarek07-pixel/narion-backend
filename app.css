@@ -251,7 +251,7 @@ html:lang(hy) body .hero .hero-copy p{line-height:1.65!important}
 html:lang(hy) body .modal .np-content>h1{line-height:1.18;letter-spacing:-.02em}
 
 /* The hero wordmark is a viewport into the original, unmodified 620×144 brand
-   PNG, excluding the monogram, trademark symbol and small REAL ESTATE line.
+   PNG, including the original registered trademark symbol, excluding the monogram and REAL ESTATE line.
    Only its color is inverted to black for the white hero background. */
 body .hero .hero-copy h1.hero-brand-heading{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
@@ -260,11 +260,11 @@ body .hero .hero-copy h1.hero-brand-heading{
   font-weight:600;
 }
 body .hero .hero-wordmark{
-  display:block;width:2.87em;height:auto;flex:0 0 auto;
+  display:block;width:3.03em;height:auto;flex:0 0 auto;
   overflow:hidden;filter:brightness(0);color:#000;
 }
 body .hero .hero-brand-slogan{display:inline;max-width:100%;text-wrap:balance}
 @media(max-width:760px){
   body .hero .hero-copy h1.hero-brand-heading{font-size:clamp(27px,7.5vw,40px)!important;flex-direction:column;row-gap:.30em}
-  body .hero .hero-wordmark{width:3.8em}
+  body .hero .hero-wordmark{width:4.01em}
 }
