@@ -26,24 +26,31 @@ function updateMobileAccount(){const el=document.getElementById('mobileAccount')
 menuBtn?.addEventListener('click',updateMobileAccount);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){setMenu(false);menuBtn?.focus()}});
 wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
-// Play two genuine scenes continuously, prebuffering the next scene only after playback starts.
-const films=[document.getElementById('araratFilm'),document.getElementById('araratNext')].filter(Boolean),filmToggle=document.getElementById('panoramaToggle');
-const scenes=['https://videos.pexels.com/video-files/16209386/16209386-uhd_3840_2160_30fps.mp4','https://videos.pexels.com/video-files/19906456/19906456-uhd_2560_1440_60fps.mp4'];
+// Play the second half of the single Yerevan film, including on repeats.
+const heroFilm=document.getElementById('araratFilm'),filmToggle=document.getElementById('panoramaToggle');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-let filmVisible=true,filmIntent='auto',front=0,scene=0,switching=false,failed=new Set(),generation=0;
-const activeFilm=()=>films[front];
+let filmVisible=true,filmIntent='auto';
 function filmAllowed(){return !motionPreference.matches&&!connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'')}
 function wanted(){return filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&filmAllowed()))}
 function filmUI(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play film','Pause film']};if(filmToggle){filmToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);filmToggle.setAttribute('aria-pressed',String(playing));filmToggle.textContent=playing?'Ⅱ':'▶'}}
-function prepare(v,n){if(!v)return;v.muted=true;v.loop=false;v.classList.toggle('mountain-scene',n===1);if(v.getAttribute('src')!==scenes[n]){v.src=scenes[n];v.preload='auto';v.load()}}
-function prepareNext(){if(films.length<2||!wanted()||failed.size)return;const v=films[1-front];prepare(v,1-scene)}
-async function syncFilm(){if(!films.length)return;if(!wanted()){for(const v of films){v.autoplay=false;v.pause()}filmUI(false);return}const v=activeFilm();if(!v.getAttribute('src'))prepare(v,scene);try{v.muted=true;await v.play()}catch{filmUI(false)}}
-async function changeScene(force=false){if(switching||films.length<2)return;const target=1-scene;if(failed.has(target)){if(!failed.has(scene)){const v=activeFilm();v.loop=true;if(wanted())v.play().catch(()=>{})}else filmUI(false);return}switching=true;const token=++generation,old=activeFilm(),next=films[1-front];prepare(next,target);try{if(!wanted()&&!force)return;await next.play();if(token!==generation||!wanted()){next.pause();return}front=1-front;scene=target;next.classList.add('film-front');old.classList.remove('film-front');old.pause();setTimeout(()=>{if(old!==activeFilm())prepareNext()},550);filmUI(true)}catch{if(next.error)failed.add(target);if(!failed.has(scene)){old.loop=true;if(wanted())old.play().catch(()=>{})}else filmUI(false)}finally{switching=false}}
-for(const v of films){v.addEventListener('playing',()=>{if(v===activeFilm()){filmUI(true);prepareNext()}});v.addEventListener('pause',()=>{if(v===activeFilm())filmUI(false)});v.addEventListener('ended',()=>{if(v===activeFilm())changeScene()});v.addEventListener('error',()=>{const n=scenes.indexOf(v.getAttribute('src'));if(n>=0)failed.add(n);if(v===activeFilm())changeScene()})}
-filmToggle?.addEventListener('click',()=>{const v=activeFilm();if(!v)return;if(v.error){failed.clear();prepare(v,scene);v.load()}filmIntent=v.paused?'play':'pause';syncFilm()});
-document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(()=>filmUI(!!activeFilm()&&!activeFilm().paused))));
-if(films.length&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;syncFilm()},{threshold:.1});observer.observe(films[0].closest('.hero'))}
+async function syncFilm(){
+  if(!heroFilm)return;
+  if(!wanted()){heroFilm.pause();filmUI(false);return}
+  if(!heroFilm.readyState)return;
+  const start=Number.isFinite(heroFilm.duration)?heroFilm.duration/2:0;
+  if(heroFilm.ended||heroFilm.currentTime<start-.05)heroFilm.currentTime=start;
+  heroFilm.muted=true;
+  try{await heroFilm.play()}catch{filmUI(false)}
+}
+heroFilm?.addEventListener('loadedmetadata',syncFilm);
+heroFilm?.addEventListener('playing',()=>{heroFilm.classList.add('film-ready');filmUI(wanted())});
+heroFilm?.addEventListener('pause',()=>filmUI(false));
+heroFilm?.addEventListener('ended',syncFilm);
+heroFilm?.addEventListener('error',()=>filmUI(false));
+filmToggle?.addEventListener('click',()=>{if(!heroFilm)return;filmIntent=heroFilm.paused?'play':'pause';if(heroFilm.error){heroFilm.load();return}syncFilm()});
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(()=>filmUI(!!heroFilm&&!heroFilm.paused))));
+if(heroFilm&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;syncFilm()},{threshold:.1});observer.observe(heroFilm.closest('.hero'))}
 document.addEventListener('visibilitychange',syncFilm);motionPreference.addEventListener?.('change',syncFilm);connection?.addEventListener?.('change',syncFilm);
 filmUI(false);syncFilm();
 const io=('IntersectionObserver'in window)?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{threshold:.12}):null;document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in-view'));
