@@ -1,0 +1,25 @@
+name: Refresh public catalog snapshot
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: narion-catalog-snapshot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Trigger a build without storing property data in Git
+        run: |
+          date -u +%FT%TZ > .catalog-build-stamp
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .catalog-build-stamp
+          git commit -m 'Refresh public catalog snapshot [skip render]'
+          git push origin HEAD:main

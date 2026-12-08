@@ -5,7 +5,13 @@ const T={
   en:{buy:'Buy',rent:'Rent',map:'Map',why:'Why Narion',login:'Log in',list:'List a property',eyebrow:'Live data · real listings',heroTitle:'Make it yours!',heroSub:'Narion brings sales and rentals into one simple experience with real photos, full details and viewing requests.',search:'Search',searchPh:'District, address or property name',apartments:'Apartments',proofTitle:'A clearer way to choose',proof1:'Cards load directly from the Narion database.',proof2:'Every listing opens with full details and a gallery.',proof3:'Viewing requests go straight to Narion.',catalog:'Catalog',catalogTitle:'Property in Yerevan',catalogSub:'No random demo photos. Only published listings returned by the Narion API.',all:'All',newbuild:'New builds',whyTitle:'Built around the transaction, not the noise',trust1t:'Clean catalog',trust1d:'The homepage waits for live API data instead of showing random fallback listings.',trust2t:'Full listing view',trust2d:'Open any property to see photos, price, area, rooms, floor and description.',trust3t:'Clear next step',trust3d:'Like a property? Send a viewing request. It is stored in the Narion backend.',mapTitle:'See listings on the map',mapSub:'Map markers are loaded from the same Narion database.',sellTitle:'Have a property to sell or rent?',sellSub:'Leave your contact details and the listing request will go directly to the Narion backend.',start:'Get started',footer:'Real estate technology for Armenia.',account:'Narion account',register:'Register',name:'Name',password:'Password',sellerTitle:'List a property',sellerText:'Leave your contacts and briefly describe the property.',view:'View',request:'Request a viewing',send:'Send',phone:'Phone',message:'Message',description:'Description',noObjects:'No properties match this filter yet.',loadingError:'Could not load listings. Refresh in a few seconds.',logout:'Log out',sent:'Request sent ✓',sellerSent:'Listing request sent ✓'}
 };
 let lang='hy',listings=[],filter='all',query='',authMode='login',map;
-let catalogState='loading', catalogCachedAt=0, catalogRequest=null;
+let catalogState='loading', catalogCachedAt=0, catalogRequest=null, snapshotCatalogAt=0;
+const SNAPSHOT_TTL=30*60*60*1000;
+function freshSnapshot(at){const age=Date.now()-at;return Number.isFinite(at)&&age>=0&&age<SNAPSHOT_TTL}
+const publicSnapshot=fetch('/catalog-snapshot.json',{credentials:'omit',signal:AbortSignal.timeout(7000)})
+  .then(r=>{if(!r.ok)throw Error('Snapshot unavailable');return r.json()})
+  .then(s=>s&&freshSnapshot(s.at)&&Array.isArray(s.catalog)&&Array.isArray(s.map)?s:null)
+  .catch(()=>null);
 const CATALOG_KEY='narion_public_catalog_v2', MAP_KEY='narion_public_map_v2', CATALOG_TTL=120000;
 function readPublicCache(key){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.items)&&Date.now()-c.at>=0&&Date.now()-c.at<CATALOG_TTL)return c;localStorage.removeItem(key)}catch{}return null}
 function writePublicCache(key,items){try{localStorage.setItem(key,JSON.stringify({at:Date.now(),items}))}catch{}}
@@ -49,7 +55,7 @@ async function loadListings(){
       }
       const nextItems=[...collected.values()];const changed=JSON.stringify(listings)!==JSON.stringify(nextItems)||catalogState!=='ready';listings=nextItems;catalogState='ready';saveCatalog();if(changed)renderListings();
     }catch{
-      if(hadCache&&Date.now()-catalogCachedAt<CATALOG_TTL){catalogState='cached'}else{listings=[...collected.values()];catalogState=listings.length?'partial':'error';try{localStorage.removeItem(CATALOG_KEY)}catch{}}
+      if(hadCache&&Date.now()-catalogCachedAt<CATALOG_TTL || !collected.size&&snapshotCatalogAt===catalogCachedAt&&freshSnapshot(snapshotCatalogAt)){catalogState='cached'}else{listings=[...collected.values()];catalogState=listings.length?'partial':'error';try{localStorage.removeItem(CATALOG_KEY)}catch{}}
       renderListings();
     }finally{if(expiry!==null)clearTimeout(expiry)}
   })();
@@ -73,15 +79,22 @@ async function logout(){
     if(typeof refreshFavorites==='function')refreshFavorites();
   }catch{alert(lang==='ru'?'Не удалось выйти. Попробуйте ещё раз.':lang==='hy'?'Չհաջողվեց դուրս գալ։ Փորձեք կրկին։':'Could not log out. Please try again.')}
 }
-let mapLayer,mapRequest=null,mapPoints=[],mapCachedAt=0,mapExpiry;
+let mapLayer,mapRequest=null,mapPoints=[],mapCachedAt=0,mapExpiry,snapshotMapAt=0;
 function showMapPoints(points){if(!mapLayer)return;mapPoints=points;mapLayer.clearLayers();for(const p of points){const lat=Number(p.latitude),lng=Number(p.longitude),id=Number(p.id);if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!Number.isSafeInteger(id)||id<1)continue;L.marker([lat,lng]).addTo(mapLayer).bindPopup('<div class="map-popup"><strong>'+esc(titleOf(p))+'</strong><span>'+esc(money(p))+'</span><br><button style="margin-top:8px" onclick="openProperty('+id+')">'+esc(tr('view'))+'</button></div>')}}
 function expireMap(){clearTimeout(mapExpiry);mapExpiry=setTimeout(()=>{if(Date.now()-mapCachedAt>=CATALOG_TTL)showMapPoints([])},Math.max(0,CATALOG_TTL-(Date.now()-mapCachedAt)))}
 function initMap(){if(typeof L==='undefined')return;map=L.map('map',{scrollWheelZoom:false}).setView([40.1772,44.5035],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);mapLayer=L.layerGroup().addTo(map);const cached=readPublicCache(MAP_KEY);if(cached){mapCachedAt=cached.at;showMapPoints(cached.items);expireMap()}loadMapPoints()}
-async function loadMapPoints(){if(mapRequest||!mapLayer)return;mapRequest=(async()=>{try{const pts=await publicRead('map');if(JSON.stringify(pts)!==JSON.stringify(mapPoints))showMapPoints(pts);mapCachedAt=Date.now();writePublicCache(MAP_KEY,pts);expireMap()}catch{if(Date.now()-mapCachedAt>=CATALOG_TTL)showMapPoints([])}})();try{await mapRequest}finally{mapRequest=null}}
+async function loadMapPoints(){if(mapRequest||!mapLayer)return;mapRequest=(async()=>{try{const pts=await publicRead('map');if(JSON.stringify(pts)!==JSON.stringify(mapPoints))showMapPoints(pts);mapCachedAt=Date.now();writePublicCache(MAP_KEY,pts);expireMap()}catch{if(Date.now()-mapCachedAt>=CATALOG_TTL && !(snapshotMapAt===mapCachedAt&&freshSnapshot(snapshotMapAt)))showMapPoints([])}})();try{await mapRequest}finally{mapRequest=null}}
 $$('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang()});$$('.filter').forEach(b=>b.onclick=()=>{$$('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;renderListings()});
 $('#searchBtn').onclick=()=>{query=$('#searchInput').value.trim();renderListings();$('#listings').scrollIntoView()};$('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#searchBtn').click()});$$('.chip').forEach(c=>c.onclick=()=>{$('#searchInput').value=c.dataset.q;$('#searchBtn').click()});$('[data-rent-link]').onclick=()=>{filter='rent';$$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='rent'));setTimeout(renderListings,0)};
 $('#loginBtn').onclick=()=>{setAuthMode('login');openModal('authModal')};$('#listBtn').onclick=()=>openModal('sellerModal');$('#sellerCta').onclick=()=>openModal('sellerModal');$('#tabLogin').onclick=()=>setAuthMode('login');$('#tabRegister').onclick=()=>setAuthMode('register');$('#authForm').onsubmit=submitAuth;$('#sellerForm').onsubmit=sendSeller;$('#userPill').onclick=()=>{if(confirm(tr('logout')+'?'))logout()};$$('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 applyLang();loadListings();initMap();
+publicSnapshot.then(s=>{
+  if(!s)return;
+  if(!listings.length&&catalogState!=='ready'&&s.catalog.length){
+    listings=s.catalog;catalogCachedAt=snapshotCatalogAt=s.at;catalogState='cached';renderListings();
+  }
+  if(mapLayer&&!mapCachedAt&&s.map.length){mapCachedAt=snapshotMapAt=s.at;showMapPoints(s.map)}
+});
 function refreshPublicData(){if(!document.hidden){loadListings();loadMapPoints()}}
 setInterval(refreshPublicData,45000);document.addEventListener('visibilitychange',refreshPublicData);
 window.addEventListener('online',refreshPublicData);

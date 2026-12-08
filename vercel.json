@@ -3,6 +3,13 @@
   "framework": null,
   "builds": [
     {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "catalog-dist"
+      }
+    },
+    {
       "src": "index.html",
       "use": "@vercel/static"
     },
@@ -78,6 +85,14 @@
     }
   ],
   "routes": [
+    {
+      "src": "/catalog-snapshot.json",
+      "dest": "/catalog-snapshot.json",
+      "headers": {
+        "Cache-Control": "public, max-age=120, must-revalidate",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
     {
       "src": "/yerevan-film.mp4",
       "dest": "/api/yerevan-film.js"

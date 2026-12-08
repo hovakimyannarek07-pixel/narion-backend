@@ -4,5 +4,8 @@
   "version": "1.0.0",
   "dependencies": {
     "sharp": "0.34.5"
+  },
+  "scripts": {
+    "vercel-build": "node scripts/build-catalog-snapshot.cjs"
   }
 }
