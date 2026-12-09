@@ -5,8 +5,6 @@
 <link rel="preconnect" href="https://narion-backend.onrender.com" crossorigin>
 <link rel="preconnect" href="https://videos.pexels.com" crossorigin>
 <link rel="preload" as="fetch" href="/catalog-snapshot.json" crossorigin="anonymous">
-<link rel="preload" as="fetch" href="/public-feed?kind=catalog&amp;page=1" crossorigin="anonymous">
-<link rel="preload" as="fetch" href="/public-feed?kind=map" crossorigin="anonymous">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Narion — Անշարժ գույք Հայաստանում</title>
@@ -39,11 +37,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400..800&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/app.css">
 <style>
 .hero-grid{grid-template-columns:minmax(0,1fr)!important;max-width:1380px}.hero-copy{max-width:920px}.hero-copy>p{max-width:610px}.hero .search{max-width:720px}.hero{min-height:92svh}.hero-grid{min-height:92svh!important;padding-bottom:92px!important}.listings-section{padding-top:0}.brand-logo{gap:10px}.brand-logo img{display:block}.brand-word{font:600 20px/1 "Space Grotesk",sans-serif;letter-spacing:-.04em}.brand-word small{display:block;margin-top:4px;font:600 7px/1 Inter,sans-serif;letter-spacing:.24em}.brand-word{color:inherit}.compact-map{padding:88px 0 56px}.compact-map .head{margin-bottom:24px}.compact-map .head h2{font-size:clamp(30px,4vw,46px)}.compact-map .head p{max-width:420px}.sell-section{padding-top:30px!important}.sell{padding:50px!important}.sell h2{font-size:clamp(34px,4.5vw,54px)!important}.sell p{max-width:560px}.foot{align-items:center}.footer-logo{display:flex;align-items:center;gap:12px}.footer-logo img{width:145px}.footer-brand-name{font:600 18px "Space Grotesk",sans-serif}.footer-brand-name small{display:block;font:600 7px Inter,sans-serif;letter-spacing:.22em;margin-top:3px}.editorial,.promise,.services,.trust{display:none!important}@media(max-width:760px){.hero{min-height:88svh}.hero-grid{min-height:88svh!important;padding-top:132px!important;padding-bottom:72px!important}.hero-copy>p{font-size:14px!important;line-height:1.6!important}.hero-actions{margin-top:22px!important}.search{margin-top:22px!important}.quick{display:none!important}.brand-logo img{max-width:44px!important;width:44px!important}.brand-word{font-size:18px}.brand-word small{font-size:6px}.compact-map{padding:64px 0 38px}#map{height:380px!important}.sell{padding:32px 24px!important}.sell-signature{display:none}.foot{gap:18px!important}.footer-logo img{width:120px}}
 </style>
+<script defer src="/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="/wow.js"></script>
+<script defer src="/hy-fix.js"></script>
+<script defer src="/catalog-polish.js"></script>
+<script defer src="/contact-polish.js"></script>
 </head>
 <body>
 <header id="siteHeader"><div class="wrap nav">
@@ -65,7 +69,7 @@
 <section class="hero luxury-hero ararat-hero" id="home">
 <div class="hero-visual">
 <!-- Narion cinematic loop: Yerevan Cascade (Ash Haghighi, Pexels 16209386). -->
-<video id="araratFilm" class="ararat-film" muted playsinline webkit-playsinline preload="auto" src="https://videos.pexels.com/video-files/16209386/16209386-uhd_3840_2160_30fps.mp4" aria-hidden="true"></video>
+<video id="araratFilm" class="ararat-film" muted playsinline webkit-playsinline preload="none" data-film-mobile="https://videos.pexels.com/video-files/16209386/16209386-hd_1280_720_30fps.mp4" data-film-desktop="https://videos.pexels.com/video-files/16209386/16209386-hd_1920_1080_30fps.mp4" aria-hidden="true"></video>
 <div class="hero-shade"></div>
 <div class="hero-bottom"><a class="scroll-hint" href="#listings"><span></span><small data-t="discover">ԳՈՒՅՔԵՐ</small><span class="discover-arrow" aria-hidden="true">↓</span></a><button class="video-toggle" id="panoramaToggle" aria-label="Միացնել տեսանյութը" aria-pressed="false">▶</button></div>
 </div>
@@ -93,11 +97,5 @@
 <div class="modal" id="detailModal"><div class="sheet"><button class="close" data-close="detailModal">×</button><div id="detailContent"></div></div></div>
 <div class="modal" id="authModal"><div class="sheet small"><button class="close" data-close="authModal">×</button><h2 style="margin-top:0" data-t="account">Narion հաշիվ</h2><div class="auth-tabs"><button id="tabLogin" class="active" data-t="login">Մուտք</button><button id="tabRegister" data-t="register">Գրանցվել</button></div><form id="authForm"><div class="field" id="nameField" style="display:none"><label data-t="name">Անուն</label><input id="authName"></div><div class="field"><label>Email</label><input id="authEmail" type="email" required></div><div class="field"><label data-t="password">Գաղտնաբառ</label><input id="authPassword" type="password" required minlength="8"></div><button class="btn" style="width:100%" id="authSubmit" data-t="login">Մուտք</button><div class="form-msg" id="authMsg"></div></form></div></div>
 <div class="modal" id="sellerModal"><div class="sheet small"><button class="close" data-close="sellerModal">×</button><h2 style="margin-top:0" data-t="sellerTitle">Վաճառել գույքը</h2><p style="color:var(--muted);line-height:1.6" data-t="sellerText">Նշեք կոնտակտները և գույքի հիմնական տվյալները։</p><form id="sellerForm"><div class="field"><label data-t="name">Անուն</label><input id="sellerName" required></div><div class="field"><label data-t="phone">Հեռախոս</label><input id="sellerPhone" required></div><div class="field"><label>Email</label><input id="sellerEmail" type="email"></div><div class="field"><label data-t="description">Նկարագրություն</label><textarea id="sellerMsg" required></textarea></div><button class="btn" style="width:100%" data-t="send">Ուղարկել</button><div class="form-msg" id="sellerStatus"></div></form></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/app.js"></script>
-<script src="/wow.js"></script>
-<script src="/hy-fix.js"></script>
-<script src="/catalog-polish.js"></script>
-<script src="/contact-polish.js"></script>
 </body>
 </html>

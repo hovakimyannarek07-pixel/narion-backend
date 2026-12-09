@@ -5,15 +5,15 @@ const T={
   en:{buy:'Buy',rent:'Rent',map:'Map',why:'Why Narion',login:'Log in',list:'List a property',eyebrow:'Live data · real listings',heroTitle:'Make it yours!',heroSub:'Narion brings sales and rentals into one simple experience with real photos, full details and viewing requests.',search:'Search',searchPh:'District, address or property name',apartments:'Apartments',proofTitle:'A clearer way to choose',proof1:'Cards load directly from the Narion database.',proof2:'Every listing opens with full details and a gallery.',proof3:'Viewing requests go straight to Narion.',catalog:'Catalog',catalogTitle:'Property in Yerevan',catalogSub:'No random demo photos. Only published listings returned by the Narion API.',all:'All',newbuild:'New builds',whyTitle:'Built around the transaction, not the noise',trust1t:'Clean catalog',trust1d:'The homepage waits for live API data instead of showing random fallback listings.',trust2t:'Full listing view',trust2d:'Open any property to see photos, price, area, rooms, floor and description.',trust3t:'Clear next step',trust3d:'Like a property? Send a viewing request. It is stored in the Narion backend.',mapTitle:'See listings on the map',mapSub:'Map markers are loaded from the same Narion database.',sellTitle:'Have a property to sell or rent?',sellSub:'Leave your contact details and the listing request will go directly to the Narion backend.',start:'Get started',footer:'Real estate technology for Armenia.',account:'Narion account',register:'Register',name:'Name',password:'Password',sellerTitle:'List a property',sellerText:'Leave your contacts and briefly describe the property.',view:'View',request:'Request a viewing',send:'Send',phone:'Phone',message:'Message',description:'Description',noObjects:'No properties match this filter yet.',loadingError:'Could not load listings. Refresh in a few seconds.',logout:'Log out',sent:'Request sent ✓',sellerSent:'Listing request sent ✓'}
 };
 let lang='hy',listings=[],filter='all',query='',authMode='login',map;
-let catalogState='loading', catalogCachedAt=0, catalogRequest=null, snapshotCatalogAt=0;
-const SNAPSHOT_TTL=30*60*60*1000;
+let catalogState='loading', catalogCachedAt=0, catalogRequest=null;
+const SNAPSHOT_TTL=30*60*60*1000, REFRESH_INTERVAL=90000;
 function freshSnapshot(at){const age=Date.now()-at;return Number.isFinite(at)&&age>=0&&age<SNAPSHOT_TTL}
 const publicSnapshot=fetch('/catalog-snapshot.json',{credentials:'omit',signal:AbortSignal.timeout(7000)})
   .then(r=>{if(!r.ok)throw Error('Snapshot unavailable');return r.json()})
   .then(s=>s&&freshSnapshot(s.at)&&Array.isArray(s.catalog)&&Array.isArray(s.map)?s:null)
   .catch(()=>null);
-const CATALOG_KEY='narion_public_catalog_v2', MAP_KEY='narion_public_map_v2', CATALOG_TTL=120000;
-function readPublicCache(key){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.items)&&Date.now()-c.at>=0&&Date.now()-c.at<CATALOG_TTL)return c;localStorage.removeItem(key)}catch{}return null}
+const CATALOG_KEY='narion_public_catalog_v2', MAP_KEY='narion_public_map_v2';
+function readPublicCache(key){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.items)&&freshSnapshot(c.at))return c;localStorage.removeItem(key)}catch{}return null}
 function writePublicCache(key,items){try{localStorage.setItem(key,JSON.stringify({at:Date.now(),items}))}catch{}}
 async function publicRead(kind, page=1){const route=kind==='map'?'/public-feed?kind=map':'/public-feed?kind=catalog&page='+page;const direct=kind==='map'?API+'/api/properties/map/':API+'/api/properties/?page='+page;const valid=d=>kind==='map'?Array.isArray(d):Array.isArray(d)||Array.isArray(d?.results);try{const r=await fetch(route,{credentials:'omit'});if(!r.ok)throw Error(r.status);const d=await r.json();if(!valid(d))throw Error('Invalid feed');return d}catch{const r=await fetch(direct,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(65000)});if(!r.ok)throw Error(r.status);const d=await r.json();if(!valid(d))throw Error('Invalid feed');return d}}
 function catalogMessage(){const copy={hy:{loading:'Գույքերը բեռնվում են…',cached:'Թարմացվում է։ Ցուցադրվում են վերջին պահպանված տվյալները։',partial:'Մնացած գույքերը չեն բեռնվել։ Թարմացրեք էջը։'},ru:{loading:'Загружаем объекты…',cached:'Обновляем каталог. Показаны последние сохранённые данные.',partial:'Часть объектов не загрузилась. Обновите страницу.'},en:{loading:'Loading properties…',cached:'Refreshing catalog. Showing the last saved data.',partial:'Some listings could not be loaded. Refresh the page.'}};return copy[lang]?.[catalogState]||(catalogState==='error'?tr('loadingError'):tr('noObjects'))}
@@ -35,29 +35,26 @@ function renderListings(){const host=$('#listingHost');if(!host)return;const ite
 async function loadListings(){
   if(catalogRequest)return catalogRequest;
   catalogRequest=(async()=>{
-    const collected=new Map(), hadCache=listings.length>0&&Date.now()-catalogCachedAt<CATALOG_TTL;
-    if(hadCache)catalogState='cached';
-    const seen=new Set();
+    const collected=new Map(), seen=new Set();
     let next=new URL('/api/properties/',API).href;
-    const expiry=hadCache?setTimeout(()=>{if(catalogState==='cached'){listings=[...collected.values()];catalogState='loading';renderListings()}},Math.max(0,CATALOG_TTL-(Date.now()-catalogCachedAt))):null;
     try{
       while(next){
         const url=new URL(next,API);
-        if(url.origin!==new URL(API).origin||url.pathname!=='/api/properties/'||seen.has(url.href))throw Error('Invalid catalog pagination');
-        seen.add(url.href);
         const page=Number(url.searchParams.get('page')||1);
-        if(!Number.isSafeInteger(page)||page<1)throw Error('Invalid page');
+        if(url.origin!==new URL(API).origin||url.pathname!=='/api/properties/'||!Number.isSafeInteger(page)||page<1||page>99999||seen.has(page)||seen.size>=100)throw Error('Invalid catalog pagination');
+        seen.add(page);
         const data=await publicRead('catalog',page), items=Array.isArray(data)?data:data.results;
         if(!Array.isArray(items))throw Error('Invalid catalog response');
         for(const p of items)collected.set(p.id,p);
         next=Array.isArray(data)?null:data.next;
-        if(!hadCache||catalogState!=='cached'){listings=[...collected.values()];renderListings()}
+        if(next&&!freshSnapshot(catalogCachedAt)){listings=[...collected.values()];renderListings()}
       }
-      const nextItems=[...collected.values()];const changed=JSON.stringify(listings)!==JSON.stringify(nextItems)||catalogState!=='ready';listings=nextItems;catalogState='ready';saveCatalog();if(changed)renderListings();
+      const nextItems=[...collected.values()];const changed=JSON.stringify(listings)!==JSON.stringify(nextItems)||catalogState!=='ready';
+      listings=nextItems;catalogState='ready';saveCatalog();if(changed)renderListings();
     }catch{
-      if(hadCache&&Date.now()-catalogCachedAt<CATALOG_TTL || !collected.size&&snapshotCatalogAt===catalogCachedAt&&freshSnapshot(snapshotCatalogAt)){catalogState='cached'}else{listings=[...collected.values()];catalogState=listings.length?'partial':'error';try{localStorage.removeItem(CATALOG_KEY)}catch{}}
+      if(freshSnapshot(catalogCachedAt)){catalogState='cached'}else{listings=[...collected.values()];catalogState=listings.length?'partial':'error';try{localStorage.removeItem(CATALOG_KEY)}catch{}}
       renderListings();
-    }finally{if(expiry!==null)clearTimeout(expiry)}
+    }
   })();
   try{return await catalogRequest}finally{catalogRequest=null}
 }
@@ -79,22 +76,55 @@ async function logout(){
     if(typeof refreshFavorites==='function')refreshFavorites();
   }catch{alert(lang==='ru'?'Не удалось выйти. Попробуйте ещё раз.':lang==='hy'?'Չհաջողվեց դուրս գալ։ Փորձեք կրկին։':'Could not log out. Please try again.')}
 }
-let mapLayer,mapRequest=null,mapPoints=[],mapCachedAt=0,mapExpiry,snapshotMapAt=0;
+let mapLayer,mapRequest=null,mapPoints=[],mapCachedAt=0,snapshotData=null;
 function showMapPoints(points){if(!mapLayer)return;mapPoints=points;mapLayer.clearLayers();for(const p of points){const lat=Number(p.latitude),lng=Number(p.longitude),id=Number(p.id);if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!Number.isSafeInteger(id)||id<1)continue;L.marker([lat,lng]).addTo(mapLayer).bindPopup('<div class="map-popup"><strong>'+esc(titleOf(p))+'</strong><span>'+esc(money(p))+'</span><br><button style="margin-top:8px" onclick="openProperty('+id+')">'+esc(tr('view'))+'</button></div>')}}
-function expireMap(){clearTimeout(mapExpiry);mapExpiry=setTimeout(()=>{if(Date.now()-mapCachedAt>=CATALOG_TTL)showMapPoints([])},Math.max(0,CATALOG_TTL-(Date.now()-mapCachedAt)))}
-function initMap(){if(typeof L==='undefined')return;map=L.map('map',{scrollWheelZoom:false}).setView([40.1772,44.5035],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);mapLayer=L.layerGroup().addTo(map);const cached=readPublicCache(MAP_KEY);if(cached){mapCachedAt=cached.at;showMapPoints(cached.items);expireMap()}loadMapPoints()}
-async function loadMapPoints(){if(mapRequest||!mapLayer)return;mapRequest=(async()=>{try{const pts=await publicRead('map');if(JSON.stringify(pts)!==JSON.stringify(mapPoints))showMapPoints(pts);mapCachedAt=Date.now();writePublicCache(MAP_KEY,pts);expireMap()}catch{if(Date.now()-mapCachedAt>=CATALOG_TTL && !(snapshotMapAt===mapCachedAt&&freshSnapshot(snapshotMapAt)))showMapPoints([])}})();try{await mapRequest}finally{mapRequest=null}}
+function applyMapSnapshot(s){
+  if(mapLayer&&s&&s.at>mapCachedAt){mapCachedAt=s.at;showMapPoints(s.map)}
+}
+function initMap(){
+  const element=$('#map');
+  if(map||!element||typeof L==='undefined')return;
+  map=L.map(element,{scrollWheelZoom:false}).setView([40.1772,44.5035],12);
+  mapLayer=L.layerGroup().addTo(map);
+  const cached=readPublicCache(MAP_KEY);
+  if(cached){mapCachedAt=cached.at;showMapPoints(cached.items)}
+  applyMapSnapshot(snapshotData);
+  function addTiles(){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();addTiles()}},{rootMargin:'320px'});
+    observer.observe(element);
+  }else addTiles();
+  loadMapPoints();
+}
+async function loadMapPoints(){
+  if(mapRequest||!mapLayer)return;
+  mapRequest=(async()=>{try{
+    const pts=await publicRead('map');
+    if(JSON.stringify(pts)!==JSON.stringify(mapPoints))showMapPoints(pts);
+    mapCachedAt=Date.now();writePublicCache(MAP_KEY,pts);
+  }catch{if(!freshSnapshot(mapCachedAt))showMapPoints([])}})();
+  try{await mapRequest}finally{mapRequest=null}
+}
 $$('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang()});$$('.filter').forEach(b=>b.onclick=()=>{$$('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;renderListings()});
 $('#searchBtn').onclick=()=>{query=$('#searchInput').value.trim();renderListings();$('#listings').scrollIntoView()};$('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#searchBtn').click()});$$('.chip').forEach(c=>c.onclick=()=>{$('#searchInput').value=c.dataset.q;$('#searchBtn').click()});$('[data-rent-link]').onclick=()=>{filter='rent';$$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='rent'));setTimeout(renderListings,0)};
 $('#loginBtn').onclick=()=>{setAuthMode('login');openModal('authModal')};$('#listBtn').onclick=()=>openModal('sellerModal');$('#sellerCta').onclick=()=>openModal('sellerModal');$('#tabLogin').onclick=()=>setAuthMode('login');$('#tabRegister').onclick=()=>setAuthMode('register');$('#authForm').onsubmit=submitAuth;$('#sellerForm').onsubmit=sendSeller;$('#userPill').onclick=()=>{if(confirm(tr('logout')+'?'))logout()};$$('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
-applyLang();loadListings();initMap();
+applyLang();loadListings();
+if(document.readyState==='complete')initMap();
+else document.addEventListener('DOMContentLoaded',initMap,{once:true});
 publicSnapshot.then(s=>{
   if(!s)return;
-  if(!listings.length&&catalogState!=='ready'&&s.catalog.length){
-    listings=s.catalog;catalogCachedAt=snapshotCatalogAt=s.at;catalogState='cached';renderListings();
+  snapshotData=s;
+  if(s.at>catalogCachedAt&&catalogState!=='ready'){
+    listings=s.catalog;catalogCachedAt=s.at;catalogState='cached';renderListings();
   }
-  if(mapLayer&&!mapCachedAt&&s.map.length){mapCachedAt=snapshotMapAt=s.at;showMapPoints(s.map)}
+  applyMapSnapshot(s);
 });
-function refreshPublicData(){if(!document.hidden){loadListings();loadMapPoints()}}
-setInterval(refreshPublicData,45000);document.addEventListener('visibilitychange',refreshPublicData);
-window.addEventListener('online',refreshPublicData);
+let lastPublicRefresh=Date.now();
+function refreshPublicData(force=false){
+  if(typeof force!=='boolean')force=false;
+  if(document.hidden||(!force&&Date.now()-lastPublicRefresh<REFRESH_INTERVAL))return;
+  lastPublicRefresh=Date.now();loadListings();loadMapPoints();
+}
+setInterval(refreshPublicData,REFRESH_INTERVAL);
+document.addEventListener('visibilitychange',refreshPublicData);
+window.addEventListener('online',()=>refreshPublicData(true));

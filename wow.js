@@ -30,13 +30,18 @@ wireSeller('heroSeller');wireSeller('serviceSeller');wireSeller('mobileSeller');
 const heroFilm=document.getElementById('araratFilm'),filmToggle=document.getElementById('panoramaToggle');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-let filmVisible=true,filmIntent='auto';
+let filmVisible=!('IntersectionObserver' in window),filmIntent='auto';
 function filmAllowed(){return !motionPreference.matches&&!connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'')}
 function wanted(){return filmVisible&&!document.hidden&&(filmIntent==='play'||(filmIntent==='auto'&&filmAllowed()))}
 function filmUI(playing){const labels={hy:['Միացնել տեսանյութը','Դադարեցնել տեսանյութը'],ru:['Включить видео','Приостановить видео'],en:['Play film','Pause film']};if(filmToggle){filmToggle.setAttribute('aria-label',(labels[activeLang()]||labels.en)[Number(playing)]);filmToggle.setAttribute('aria-pressed',String(playing));filmToggle.textContent=playing?'Ⅱ':'▶'}}
 async function syncFilm(){
   if(!heroFilm)return;
   if(!wanted()){heroFilm.pause();filmUI(false);return}
+  if(!heroFilm.getAttribute('src')){
+    const compact=window.matchMedia('(max-width: 760px)').matches;
+    heroFilm.preload='metadata';
+    heroFilm.src=compact?heroFilm.dataset.filmMobile:heroFilm.dataset.filmDesktop;
+  }
   if(!heroFilm.readyState)return;
   const start=Number.isFinite(heroFilm.duration)?heroFilm.duration/2:0;
   if(heroFilm.ended||heroFilm.currentTime<start-.05)heroFilm.currentTime=start;
