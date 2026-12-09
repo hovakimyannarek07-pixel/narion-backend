@@ -178,24 +178,34 @@ async function setupYandexMap(key){
  try{
   await loadYandexScript(key);
   await new Promise(resolve=>window.ymaps.ready(resolve));
-  try{if(map&&typeof map.remove==='function')map.remove()}catch{}
   const host=document.getElementById('map');
-  host.innerHTML='';
-  const ymap=new ymaps.Map('map',{center:[40.1772,44.5035],zoom:11,type:'yandex#hybrid',controls:['zoomControl','geolocationControl']},{suppressMapOpenBlock:true});
+  const target=document.createElement('div');
+  target.style.cssText='position:absolute;inset:0;z-index:500';
+  host.appendChild(target);
+  let ymap;
+  try{
+   ymap=new ymaps.Map(target,{center:[40.1772,44.5035],zoom:11,type:'yandex#hybrid',controls:['zoomControl','geolocationControl']},{suppressMapOpenBlock:true});
+  }catch(err){target.remove();throw err}
+  // Keep the cached Leaflet map until the satellite map is ready to take over.
   window.narionYandexMap=ymap;
-  const response=await fetch(`${API}/api/properties/map/?_=${Date.now()}`,{cache:'no-store'});
-  const points=await response.json();
+  try{if(map&&typeof map.remove==='function')map.remove()}catch{}
   const svg=`data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="42" height="52" viewBox="0 0 42 52"><defs><filter id="s" x="-30%" y="-20%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.3" flood-color="#000" flood-opacity=".32"/></filter></defs><path filter="url(#s)" d="M21 1C10.5 1 2 9.4 2 19.8C2 34.3 21 50 21 50s19-15.7 19-30.2C40 9.4 31.5 1 21 1Z" fill="#050505" stroke="#fff" stroke-width="2"/><circle cx="21" cy="20" r="12.5" fill="#fff"/><svg x="12.5" y="10.5" width="17" height="20" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet"><polygon points="39,57 316,338 316,56" fill="#000"/><polygon points="22,121 22,359 259,359" fill="#000"/></svg></svg>')}`;
-  (Array.isArray(points)?points:[]).forEach(p=>{
-   const lat=Number(p.latitude),lng=Number(p.longitude);
-   if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  function updatePins(){
+   ymap.geoObjects.removeAll();
+   (Array.isArray(mapPoints)?mapPoints:[]).forEach(p=>{
+   const lat=Number(p.latitude),lng=Number(p.longitude),id=Number(p.id);
+   if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!Number.isSafeInteger(id)||id<1)return;
    const marker=new ymaps.Placemark([lat,lng],{
     balloonContentHeader:esc(titleOf(p)),
-    balloonContentBody:`<div style="font:500 13px var(--nr-font)"><b>${esc(money(p))}</b><br><button onclick="openProperty(${Number(p.id)})" style="margin-top:10px;border:0;border-radius:999px;padding:8px 12px;background:#0b0b0c;color:#fff;cursor:pointer">${esc(tr('view'))}</button></div>`,
+    balloonContentBody:`<div style="font:500 13px var(--nr-font)"><b>${esc(money(p))}</b><br><button onclick="openProperty(${id})" style="margin-top:10px;border:0;border-radius:999px;padding:8px 12px;background:#0b0b0c;color:#fff;cursor:pointer">${esc(tr('view'))}</button></div>`,
     hintContent:esc(titleOf(p))
    },{iconLayout:'default#image',iconImageHref:svg,iconImageSize:[42,52],iconImageOffset:[-21,-50]});
    ymap.geoObjects.add(marker);
   });
+  }
+  updatePins();
+  window.addEventListener('narion-map-points',updatePins);
+  document.querySelectorAll('.langs button').forEach(button=>button.addEventListener('click',updatePins));
   // Keep the initial city-wide view. Visitors can zoom in themselves to inspect streets and nearby infrastructure.
  }catch(err){console.warn('Narion Yandex map unavailable',err)}
 }
@@ -205,7 +215,12 @@ async function loadPublicConfig(){
   const r=await fetch(`${API}/api/public-config/?_=${Date.now()}`,{cache:'no-store'});
   if(!r.ok)return;
   publicConfig=Object.assign(publicConfig,await r.json());
-  if(publicConfig.yandex_maps_api_key)setupYandexMap(publicConfig.yandex_maps_api_key);
+  const key=publicConfig.yandex_maps_api_key, host=document.getElementById('map');
+  if(!key||!host)return;
+  if('IntersectionObserver' in window){
+   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();setupYandexMap(key)}},{rootMargin:'320px'});
+   observer.observe(host);
+  }else setupYandexMap(key);
  }catch{}
 }
 

@@ -77,7 +77,7 @@ async function logout(){
   }catch{alert(lang==='ru'?'Не удалось выйти. Попробуйте ещё раз.':lang==='hy'?'Չհաջողվեց դուրս գալ։ Փորձեք կրկին։':'Could not log out. Please try again.')}
 }
 let mapLayer,mapRequest=null,mapPoints=[],mapCachedAt=0,snapshotData=null;
-function showMapPoints(points){if(!mapLayer)return;mapPoints=points;mapLayer.clearLayers();for(const p of points){const lat=Number(p.latitude),lng=Number(p.longitude),id=Number(p.id);if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!Number.isSafeInteger(id)||id<1)continue;L.marker([lat,lng]).addTo(mapLayer).bindPopup('<div class="map-popup"><strong>'+esc(titleOf(p))+'</strong><span>'+esc(money(p))+'</span><br><button style="margin-top:8px" onclick="openProperty('+id+')">'+esc(tr('view'))+'</button></div>')}}
+function showMapPoints(points){mapPoints=points;if(window.narionYandexMap){window.dispatchEvent(new Event('narion-map-points'));return}if(!mapLayer)return;mapLayer.clearLayers();for(const p of points){const lat=Number(p.latitude),lng=Number(p.longitude),id=Number(p.id);if(p.latitude==null||p.longitude==null||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||!Number.isSafeInteger(id)||id<1)continue;L.marker([lat,lng]).addTo(mapLayer).bindPopup('<div class="map-popup"><strong>'+esc(titleOf(p))+'</strong><span>'+esc(money(p))+'</span><br><button style="margin-top:8px" onclick="openProperty('+id+')">'+esc(tr('view'))+'</button></div>')}}
 function applyMapSnapshot(s){
   if(mapLayer&&s&&s.at>mapCachedAt){mapCachedAt=s.at;showMapPoints(s.map)}
 }
@@ -89,7 +89,7 @@ function initMap(){
   const cached=readPublicCache(MAP_KEY);
   if(cached){mapCachedAt=cached.at;showMapPoints(cached.items)}
   applyMapSnapshot(snapshotData);
-  function addTiles(){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
+  function addTiles(){if(window.narionYandexMap)return;L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();addTiles()}},{rootMargin:'320px'});
     observer.observe(element);
